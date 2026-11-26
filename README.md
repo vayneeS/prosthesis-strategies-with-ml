@@ -1,96 +1,49 @@
-# ML Strategies for Prosthetic Arm Control
+# Adaptive Training for Prosthetic Control
 
-## Introduction
+How should a machine-learning prosthetic arm be trained, and does the way it is trained change how well it works and how well its user understands it?
 
-This project investigates how different machine learning training strategies can improve gesture recognition accuracy and enhance users' understanding of ML systems for prosthetic arm control. The system uses electromyographic (EMG) signals from the Myo armband to classify hand gestures and movements, enabling intuitive control of prosthetic devices.
+This repository holds the code for my second PhD study, published at **IUI 2024**: [Comparing Teaching Strategies of a Machine Learning-based Prosthetic Arm](https://amu.hal.science/ISIR_ACIDE/hal-04527854v1). A fuller write-up is on my [portfolio](https://vaynees.github.io/projects/prosthesis/).
 
-The core research question addresses whether the order and method of presenting gesture classes during training impacts both model performance and user learning. We compare three distinct curriculum strategies: a random baseline, a user-driven approach, and an adaptive system-driven approach based on gesture separability in the classifier space.
+## The question
 
-## Methodology
+Some modern prosthetic arms read the electrical activity of the forearm muscles (EMG) and use machine learning to turn it into movements. The user teaches the arm by performing each gesture while the system records the signal. Most training programmes ask for gestures in a random order, and little is known about whether the order, and who chooses it, makes a difference.
 
-The experiment evaluates three learning strategies:
+## The study
 
-1. **Random Curriculum (RC)** - The system cues gesture classes randomly (control)
-2. **User Choice Curriculum (UCC)** - The user selects gesture classes to practice 
-3. **Gesture Separability Curriculum (GSC)** - The system queries gesture classes based on their separability in classifier space
+51 able-bodied volunteers wore an EMG armband and taught a model (Linear Discriminant Analysis, scikit-learn) to recognise 8 hand gestures. The model was retrained after every example, and a prosthetic hand showed the gesture it recognised. Each participant was in one of three groups, which differed only in how the next gesture was chosen:
 
-## Metrics
+| Group | Who chooses the next gesture |
+|---|---|
+| **Random** | The system, in a shuffled order (baseline) |
+| **User** | The participant (*teacher-led* in the paper) |
+| **Machine** | The system, picking the gesture the model separates least well from the others (*learner-led* in the paper) |
 
-1. **Learning analytics** - 
-   (i) Evolution of classification accuracy over 120 trials
-   <!-- (ii) Delta accuracy: final accuracy − initial accuracy per user and per strategy -->
-   (ii) Learning rate per strategy: Learning curves often follow a power-law.
-   Linear regression on learning data transforms the learning function into a straight line, which can be analyzed. 
-   The slope gives the learning rate, a steeper positive slope → faster improvement in performance.
-2. **User understanding / mental model** - Performance on post-training functional tests.    Reflects how well users understand how the prosthesis interprets their movements.
-
-### Technical Implementation
-
-The system uses:
-- **Myo Armband** for EMG signal acquisition
-- **Machine Learning Classifier**: Linear Discriminant Analysis (LDA)
-- **Feature Extraction**: Time-domain features from EMG signals (RMS)
-- **Real-time Classification**: WebSocket-based communication between Python backend and JavaScript frontend
-
-### Gesture Classes
-
-The system recognizes the following gestures:
-- Wrist Pronation
-- Wrist Supination
-- Hand Closing
-- Hand Opening
-- Pinch Closing
-- Pinch Opening
-- Rest
-- Index Point
+After training, participants did a test, a task where they performed gestures they expected the arm to recognise or get wrong, and a questionnaire. The last two measure how well they understood the model.
 
 ## Results
 
-<!-- ### Model Accuracy
+<p align="center">
+  <img src="figures/trial_accuracy.png" alt="Model accuracy over training trials for the Random, User and Machine groups" width="45%">
+</p>
 
-![Model Accuracy](public/images/final_accuracy_comparison.png) -->
+All three groups ended at similar accuracy, but with different learning rates.
 
-### Evolution of classification accuracy
+<p align="center">
+  <img src="figures/delta_accuracy.png" alt="Gain in model accuracy for the Random, User and Machine groups" width="40%">
+  &nbsp;&nbsp;
+  <img src="figures/learning_rate.png" alt="Learning rate for the Random, User and Machine groups" width="40%">
+</p>
 
-![Accuracy Improvement Over Training](public/images/accuracy_across_trials_by_strategy.png)
+*Left: gain in accuracy between the first and last model. Right: learning rate, the slope of the log error against the log number of examples. It is negative because errors fall, so a more negative value means errors fell faster. Bars show means with error bars; stars mark significant differences between groups.*
 
-<!-- ### Delta Accuracy
+## Takeaways
 
-![Delta Accuracy](public/images/delta_accuracy.png) -->
+- **Machine-selected gestures gave the largest accuracy gain and the fastest error reduction**, even though final accuracy was similar in all groups.
+- **Machine-selected gestures led to a better understanding of the model.** Only these participants' ratings of the model's accuracy matched its true accuracy, and they were better at anticipating which gestures it would recognise.
+- **Self-chosen practice was not better.** It gave the smallest gain and the weakest understanding of the model.
+- **A sensible next step is sharing the initiative**, for example letting users lead early on and handing over to machine-selected gestures later. Whether users find these strategies engaging was not measured.
+- **Limits:** able-bodied volunteers, a single lab session. The results need testing with prosthesis users over several days.
 
-### Learning Rates
+## Reference
 
-![Learning Rates](public/images/Learning_rates_by_strategy.png)
-
-### Functional/Test accuracy after training
-
-![Functional/Test accuracy after training](public/images/TPR_comparison.png)
-
-## Conclusion
-Our study demonstrates that the adaptive system-driven strategy (Gesture Separability Condition), which selects gesture classes to maximize separability, yielded the fastest and largest improvement in model accuracy compared to random and user-driven (User Choice Condition) training.
-All strategies enhanced gesture separability, but the adaptive system-driven condition produced the greatest gains, indicating better motor consistency and more structured learning.
-Participants trained under the adaptive system-driven strategy also developed a more accurate and realistic mental model of the prosthesis, improving their ability to predict and interpret the model’s behavior. 
-
-Reference : Sungeelee, V., Jarrassé, N., Sanchez, T., & Caramiaux, B. (2024, March). Comparing teaching strategies of a machine learning-based prosthetic arm. In Proceedings of the 29th International Conference on Intelligent User Interfaces (pp. 715-730).
-
-## Running the Code
-
-### Prerequisites
-
-- Myo-Python is required
-- Node.js and npm
-- Python 3.x
-
-### Setup Instructions
-
-1. Command to launch Marcelle app: `npm run dev`
-2. Command to launch Marcelle backend: `npm run backend`
-3. Run Python server: `python server.py`
-4. Starting page is called `start.html`, choose a user training strategy and click on 'Go to Page' button
-
-### Development Mode
-
-**npm run dev**
-
-Runs the app in the development mode.
-Open http://127.0.0.1:5173/ to view it in the browser.
+*Published at IUI 2024. Co-authored with Baptiste Caramiaux, [Nathanaël Jarrassé](https://www.n-jarrasse.fr/) and [Téo Sanchez](https://teo-sanchez.github.io/).*
